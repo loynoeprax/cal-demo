@@ -1,0 +1,342 @@
+{
+  "schemaVersion": 1,
+  "taskId": "task-default",
+  "title": "Precision Calculator",
+  "version": 2,
+  "thesis": {
+    "id": "thesis",
+    "facet": "brief",
+    "text": "Design and deploy a responsive Light Monochrome precision calculator with exact decimal arithmetic, full keyboard shortcuts, calculation history recall, and safe division-by-zero handling.",
+    "locked": true,
+    "struck": false,
+    "aiAnswer": "Eliminates IEEE-754 float errors (e.g. 0.1 + 0.2 = 0.3) inside a pure zero-dependency ES module."
+  },
+  "activeFacets": [
+    "brief",
+    "copy",
+    "arch",
+    "data"
+  ],
+  "items": [
+    {
+      "id": "bl-1",
+      "facet": "brief",
+      "text": "Eliminate floating-point display drift via 12-significant-digit decimal rounding (0.1 + 0.2 = 0.3).",
+      "locked": true,
+      "struck": false,
+      "aiAnswer": "Validated by automated assertion inside test-calc.mjs."
+    },
+    {
+      "id": "bl-2",
+      "facet": "brief",
+      "text": "Support +, −, ×, ÷, %, ±, AC, Backspace, decimal point, chained operations, and full keyboard input.",
+      "locked": true,
+      "struck": false,
+      "aiAnswer": "Maps Enter/=, Escape/AC, Backspace, and numeric/operator keys."
+    },
+    {
+      "id": "bl-3",
+      "facet": "brief",
+      "text": "Persist recent calculation history entries in memory with one-click recall and clear action.",
+      "locked": false,
+      "struck": false,
+      "aiAnswer": "Bounded to the latest 20 entries to keep the panel scannable."
+    },
+    {
+      "id": "cp-1",
+      "facet": "copy",
+      "label": "Clear",
+      "text": "AC",
+      "locked": false,
+      "struck": false,
+      "aiAnswer": "Standard concise calculator clear key label."
+    },
+    {
+      "id": "cp-2",
+      "facet": "copy",
+      "label": "Error",
+      "text": "Cannot divide by zero",
+      "locked": true,
+      "struck": false,
+      "aiAnswer": "Clear formal error state; next digit press resets cleanly."
+    },
+    {
+      "id": "cp-3",
+      "facet": "copy",
+      "label": "Empty",
+      "text": "No calculations yet",
+      "locked": false,
+      "struck": false,
+      "aiAnswer": "Shown inside the history panel prior to first completed equation."
+    },
+    {
+      "id": "al-1",
+      "facet": "arch",
+      "label": "Engine",
+      "text": "Isolate all arithmetic and state transitions in calc-engine.mjs with zero DOM or npm dependencies.",
+      "locked": true,
+      "struck": false,
+      "aiAnswer": "Directly testable in Node via test-calc.mjs and imported cleanly by index.html."
+    },
+    {
+      "id": "al-2",
+      "facet": "arch",
+      "label": "UI",
+      "text": "Render responsive Light Monochrome Craft layout in index.html using tabular monospace numerals.",
+      "locked": false,
+      "struck": false,
+      "aiAnswer": "Single-file static asset works identically on localhost:4710 and GitHub Pages."
+    },
+    {
+      "id": "al-3",
+      "facet": "arch",
+      "label": "Deploy",
+      "text": "Run node syntax + unit assertions inside deploy-pages.yml before publishing to GitHub Pages.",
+      "locked": true,
+      "struck": false,
+      "aiAnswer": "Blocks broken builds from reaching https://loynoeprax.github.io/cal-demo/."
+    },
+    {
+      "id": "dl-1",
+      "facet": "data",
+      "label": "Precision",
+      "text": "Normalize numeric outputs to eliminate -0, trailing zeros, and IEEE-754 drift.",
+      "locked": true,
+      "struck": false,
+      "aiAnswer": "Formats very large/small values safely with exponential fallback."
+    },
+    {
+      "id": "dl-2",
+      "facet": "data",
+      "label": "Cap",
+      "text": "Keep latest 20 HistoryEntry rows in a LIFO array keyed by entry_id.",
+      "locked": false,
+      "struck": false,
+      "aiAnswer": "Clicking any history row restores its result into active display."
+    }
+  ],
+  "flowNodes": [
+    {
+      "id": "bf-1",
+      "facet": "brief",
+      "title": "Key Input",
+      "subtitle": "click / keyboard",
+      "kind": "flow",
+      "locked": false,
+      "struck": false
+    },
+    {
+      "id": "bf-2",
+      "facet": "brief",
+      "title": "Parse Token",
+      "subtitle": "digit / op / fn",
+      "kind": "flow",
+      "locked": false,
+      "struck": false
+    },
+    {
+      "id": "bf-3",
+      "facet": "brief",
+      "title": "Exact Eval",
+      "subtitle": "12-sig decimal",
+      "kind": "flow",
+      "locked": true,
+      "struck": false
+    },
+    {
+      "id": "bf-4",
+      "facet": "brief",
+      "title": "Display & Log",
+      "subtitle": "tabular + history",
+      "kind": "flow",
+      "locked": false,
+      "struck": false
+    }
+  ],
+  "flowEdges": [
+    {
+      "id": "fe-1",
+      "source": "bf-1",
+      "target": "bf-2",
+      "label": "press"
+    },
+    {
+      "id": "fe-2",
+      "source": "bf-2",
+      "target": "bf-3",
+      "label": "eval"
+    },
+    {
+      "id": "fe-3",
+      "source": "bf-3",
+      "target": "bf-4",
+      "label": "sync"
+    }
+  ],
+  "archNodes": [
+    {
+      "id": "ar-1",
+      "facet": "arch",
+      "title": "Calculator UI",
+      "subtitle": "index.html",
+      "group": "Client",
+      "kind": "arch",
+      "locked": false,
+      "struck": false
+    },
+    {
+      "id": "ar-2",
+      "facet": "arch",
+      "title": "Pure Engine",
+      "subtitle": "calc-engine.mjs",
+      "group": "Core",
+      "kind": "arch",
+      "locked": true,
+      "struck": false
+    },
+    {
+      "id": "ar-3",
+      "facet": "arch",
+      "title": "Local Runtime",
+      "subtitle": "server.mjs",
+      "group": "Dev",
+      "kind": "arch",
+      "locked": false,
+      "struck": false
+    },
+    {
+      "id": "ar-4",
+      "facet": "arch",
+      "title": "GitHub Pages CI",
+      "subtitle": "deploy-pages.yml",
+      "group": "Deploy",
+      "kind": "arch",
+      "locked": true,
+      "struck": false
+    }
+  ],
+  "archEdges": [
+    {
+      "id": "ae-1",
+      "source": "ar-1",
+      "target": "ar-2",
+      "label": "import"
+    },
+    {
+      "id": "ae-2",
+      "source": "ar-1",
+      "target": "ar-3",
+      "label": "serve"
+    },
+    {
+      "id": "ae-3",
+      "source": "ar-3",
+      "target": "ar-4",
+      "label": "push"
+    }
+  ],
+  "entities": [
+    {
+      "id": "ent-calc",
+      "name": "CalcState",
+      "scope": "in-memory",
+      "fields": [
+        {
+          "id": "df-1",
+          "name": "id",
+          "type": "string",
+          "pk": true,
+          "locked": true,
+          "struck": false
+        },
+        {
+          "id": "df-2",
+          "name": "display",
+          "type": "string",
+          "locked": true,
+          "struck": false
+        },
+        {
+          "id": "df-3",
+          "name": "expression",
+          "type": "string",
+          "locked": false,
+          "struck": false
+        },
+        {
+          "id": "df-4",
+          "name": "operator",
+          "type": "'+'|'-'|'*'|'/'|null",
+          "locked": false,
+          "struck": false
+        },
+        {
+          "id": "df-5",
+          "name": "pending_value",
+          "type": "number|null",
+          "locked": false,
+          "struck": false
+        }
+      ]
+    },
+    {
+      "id": "ent-hist",
+      "name": "HistoryEntry",
+      "scope": "LIFO (max 20)",
+      "fields": [
+        {
+          "id": "df-6",
+          "name": "entry_id",
+          "type": "string",
+          "pk": true,
+          "locked": true,
+          "struck": false
+        },
+        {
+          "id": "df-7",
+          "name": "session_id",
+          "type": "string",
+          "fk": true,
+          "locked": true,
+          "struck": false
+        },
+        {
+          "id": "df-8",
+          "name": "expression",
+          "type": "string",
+          "locked": false,
+          "struck": false
+        },
+        {
+          "id": "df-9",
+          "name": "result",
+          "type": "string",
+          "locked": true,
+          "struck": false
+        },
+        {
+          "id": "df-10",
+          "name": "created_at",
+          "type": "ISO-8601",
+          "locked": false,
+          "struck": false
+        }
+      ]
+    }
+  ],
+  "entityEdges": [
+    {
+      "id": "ee-1",
+      "source": "ent-calc",
+      "target": "ent-hist",
+      "sourceHandle": "df-1-source",
+      "targetHandle": "df-7-target",
+      "label": "1 : N"
+    }
+  ],
+  "excluded": [
+    "No scientific trig/matrix functions in v1",
+    "No external backend database"
+  ],
+  "updatedAt": "2026-12-19T13:32:19.348Z"
+}

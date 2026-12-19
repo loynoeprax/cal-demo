@@ -2,13 +2,1702 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>cal-demo — Precision Calculator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Precision Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* SeaOtter x Paperclip Native Craft — Light Monochrome Tokens */
+      --bg-canvas: #F8F9FA;
+      --surface: #FFFFFF;
+      --surface-sub: #F9FAFB;
+      --track: #F4F4F5;
+      --track-hover: #ECECED;
+      --track-active: #E4E4E7;
+      --border: #E4E4E7;
+      --border-strong: #D4D4D8;
+
+      /* Surgical Obsidian Accent */
+      --obsidian: #18181B;
+      --obsidian-hover: #27272A;
+      --on-obsidian: #FAFAFA;
+
+      /* Ink Hierarchy */
+      --ink-display: #09090B;
+      --ink-primary: #18181B;
+      --ink-secondary: #52525B;
+      --ink-muted: #71717A;
+      --ink-placeholder: #A1A1AA;
+
+      /* Borderless Soft Jewel Functional States */
+      --emerald-bg: #ECFDF5;
+      --emerald-ink: #047857;
+      --emerald-dot: #10B981;
+      --rose-bg: #FFF1F2;
+      --rose-ink: #BE123C;
+      --rose-dot: #F43F5E;
+
+      /* 6-Level Typography Scale */
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --text-page-title: 16px;
+      --text-card-title: 13px;
+      --text-body: 12px;
+      --text-desc: 11.5px;
+      --text-meta: 11px;
+
+      /* Geometry & Elevation */
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-key: 10px;
+      --radius-card: 14px;
+      --shadow-card: 0 1px 3px rgba(24, 24, 27, 0.04), 0 1px 2px rgba(24, 24, 27, 0.02);
+      --shadow-key: 0 1px 1px rgba(24, 24, 27, 0.03);
+      --shadow-primary: 0 1px 2px rgba(24, 24, 27, 0.16);
+      --shadow-popover: 0 10px 28px rgba(24, 24, 27, 0.10), 0 2px 6px rgba(24, 24, 27, 0.05);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-body);
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--obsidian);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-canvas);
+    }
+
+    /* Top Header Bar */
+    .topbar {
+      height: 52px;
+      flex: 0 0 auto;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 20px;
+      position: relative;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      width: 100%;
+      max-width: 840px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-tile {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-md);
+      background: var(--obsidian);
+      color: var(--on-obsidian);
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: var(--text-page-title);
+      font-weight: 650;
+      line-height: 1.3;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .spec-chip {
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      background: var(--track);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: var(--text-meta);
+      font-weight: 500;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .btn-outline {
+      height: 32px;
+      padding: 0 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-primary);
+      font-size: var(--text-body);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--track);
+    }
+
+    .btn-outline:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-outline.is-copied {
+      border-color: transparent;
+      background: var(--emerald-bg);
+      color: var(--emerald-ink);
+    }
+
+    .btn-outline.is-active {
+      border-color: var(--obsidian);
+      background: var(--track);
+    }
+
+    .mobile-only {
+      display: none;
+    }
+
+    /* Shortcuts Popover */
+    .shortcuts-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 284px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-popover);
+      padding: 12px 14px;
+      z-index: 40;
+      display: none;
+    }
+
+    .shortcuts-popover.is-open {
+      display: block;
+    }
+
+    .popover-title {
+      font-size: var(--text-card-title);
+      font-weight: 650;
+      color: var(--ink-primary);
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .shortcut-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .shortcut-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--text-body);
+      color: var(--ink-secondary);
+      padding: 3px 0;
+    }
+
+    .kbd-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      line-height: 1;
+      box-shadow: 0 1px 0 var(--border);
+    }
+
+    /* Main Stage */
+    .stage {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      min-height: 0;
+    }
+
+    .workbench {
+      width: 100%;
+      max-width: 840px;
+      height: 596px;
+      display: grid;
+      grid-template-columns: minmax(0, 444px) minmax(0, 376px);
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Calculator Display Well */
+    .display-well {
+      background: var(--surface-sub);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 22px 18px;
+      height: 156px;
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .display-meta-row {
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 9999px;
+      background: var(--track);
+      color: var(--ink-secondary);
+      font-size: var(--text-meta);
+      font-weight: 500;
+      white-space: nowrap;
+      flex: 0 0 auto;
+      transition: background 140ms ease, color 140ms ease;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: var(--ink-muted);
+      flex: 0 0 auto;
+    }
+
+    .status-pill.is-error {
+      background: var(--rose-bg);
+      color: var(--rose-ink);
+    }
+
+    .status-pill.is-error .status-dot {
+      background: var(--rose-dot);
+    }
+
+    .status-pill.is-recalled {
+      background: var(--emerald-bg);
+      color: var(--emerald-ink);
+    }
+
+    .status-pill.is-recalled .status-dot {
+      background: var(--emerald-dot);
+    }
+
+    .expression-line {
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: right;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .display-value-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .display-value {
+      font-family: var(--font-mono);
+      font-size: 42px;
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      color: var(--ink-display);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      transition: font-size 90ms ease, color 120ms ease;
+      cursor: pointer;
+    }
+
+    .display-value.size-md {
+      font-size: 32px;
+      letter-spacing: -0.025em;
+    }
+
+    .display-value.size-sm {
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+
+    .display-value.is-error {
+      font-family: var(--font-sans);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--rose-ink);
+      white-space: normal;
+      line-height: 1.25;
+      cursor: default;
+    }
+
+    /* Mobile Inline Last-History Strip (hidden on desktop) */
+    .mobile-last-bar {
+      display: none;
+    }
+
+    /* Precision 4x5 Tactile Keypad */
+    .keypad {
+      flex: 1 1 auto;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      min-height: 0;
+      background: var(--surface);
+    }
+
+    .key {
+      position: relative;
+      border-radius: var(--radius-key);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-primary);
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-key);
+      transition: background 90ms ease, border-color 90ms ease, transform 70ms ease, box-shadow 90ms ease;
+    }
+
+    .key:hover {
+      background: var(--surface-sub);
+      border-color: var(--border-strong);
+    }
+
+    .key:active,
+    .key.is-pressed {
+      transform: translateY(1px);
+      background: var(--track);
+      border-color: var(--obsidian);
+      box-shadow: none;
+    }
+
+    .key--fn {
+      background: var(--track);
+      border-color: var(--border);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: none;
+    }
+
+    .key--fn:hover {
+      background: var(--track-hover);
+      color: var(--ink-primary);
+    }
+
+    .key--fn:active,
+    .key--fn.is-pressed {
+      background: var(--track-active);
+      border-color: var(--obsidian);
+      color: var(--ink-primary);
+    }
+
+    .key--op {
+      background: var(--track);
+      border-color: var(--border);
+      color: var(--ink-primary);
+      font-size: 20px;
+      font-weight: 500;
+      box-shadow: none;
+    }
+
+    .key--op:hover {
+      background: var(--track-hover);
+      border-color: var(--border-strong);
+    }
+
+    .key--op:active,
+    .key--op.is-pressed {
+      background: var(--track-active);
+      border-color: var(--obsidian);
+    }
+
+    /* Active pending operator: crisp obsidian ring without competing with '=' fill */
+    .key--op.is-op-active {
+      background: var(--surface);
+      border-color: var(--obsidian);
+      box-shadow: inset 0 0 0 1px var(--obsidian);
+      color: var(--ink-display);
+      font-weight: 600;
+    }
+
+    .key--op.is-op-active::after {
+      content: '';
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: var(--obsidian);
+    }
+
+    /* Sole Solid Obsidian Primary CTA */
+    .key--equals {
+      background: var(--obsidian);
+      border-color: var(--obsidian);
+      color: var(--on-obsidian);
+      font-size: 21px;
+      font-weight: 500;
+      box-shadow: var(--shadow-primary);
+    }
+
+    .key--equals:hover {
+      background: var(--obsidian-hover);
+      border-color: var(--obsidian-hover);
+    }
+
+    .key--equals:active,
+    .key--equals.is-pressed {
+      background: #09090B;
+      border-color: #09090B;
+      transform: translateY(1px);
+      box-shadow: none;
+    }
+
+    /* Card Footers */
+    .card-footer {
+      height: 38px;
+      flex: 0 0 auto;
+      background: var(--surface-sub);
+      border-top: 1px solid var(--border);
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: var(--text-meta);
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .kbd-hint-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .kbd-hint-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* History Companion Panel */
+    .history-header {
+      height: 52px;
+      flex: 0 0 auto;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+    }
+
+    .history-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .history-title {
+      margin: 0;
+      font-size: var(--text-card-title);
+      font-weight: 650;
+      color: var(--ink-primary);
+      line-height: 1.35;
+    }
+
+    .count-pill {
+      display: inline-flex;
+      align-items: center;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: var(--radius-sm);
+      background: var(--track);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: var(--text-meta);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-clear-history {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: var(--text-meta);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .btn-clear-history:hover:not(:disabled) {
+      background: var(--rose-bg);
+      color: var(--rose-ink);
+      border-color: transparent;
+    }
+
+    .btn-clear-history:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .history-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--surface);
+    }
+
+    .history-empty {
+      height: 100%;
+      min-height: 240px;
+      padding: 32px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .empty-icon-box {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--track);
+      color: var(--ink-muted);
+      display: grid;
+      place-items: center;
+      margin-bottom: 4px;
+    }
+
+    .empty-title {
+      margin: 0;
+      font-size: var(--text-body);
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .empty-desc {
+      margin: 0;
+      max-width: 220px;
+      font-size: var(--text-desc);
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .history-item + .history-item {
+      border-top: 1px solid var(--border);
+    }
+
+    .history-row-btn {
+      width: 100%;
+      padding: 12px 16px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: var(--surface);
+      transition: background 100ms ease;
+    }
+
+    .history-row-btn:hover {
+      background: var(--surface-sub);
+    }
+
+    .history-row-btn:active {
+      background: var(--track);
+    }
+
+    .history-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .history-expr {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-time {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--ink-placeholder);
+      font-variant-numeric: tabular-nums;
+      flex: 0 0 auto;
+    }
+
+    .history-row-bottom {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .history-result {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-recall-cue {
+      font-size: var(--text-meta);
+      font-weight: 500;
+      color: var(--ink-muted);
+      opacity: 0;
+      transition: opacity 100ms ease;
+      flex: 0 0 auto;
+    }
+
+    .history-row-btn:hover .history-recall-cue,
+    .history-row-btn:focus-visible .history-recall-cue {
+      opacity: 1;
+    }
+
+    /* Mobile Locked 86dvh Bottom Sheet (Zero-Drift Contract) */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.36);
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease;
+    }
+
+    .sheet-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mobile-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 86dvh;
+      min-height: 86dvh;
+      max-height: 86dvh;
+      overflow: hidden;
+      background: var(--surface);
+      border-radius: 16px 16px 0 0;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -10px 30px rgba(24, 24, 27, 0.14);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(102%);
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      visibility: hidden;
+    }
+
+    .mobile-sheet.is-open {
+      transform: translateY(0);
+      visibility: visible;
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      border-radius: 9999px;
+      background: var(--border-strong);
+      margin: 8px auto 0;
+      flex: 0 0 auto;
+    }
+
+    .sheet-header {
+      height: 52px;
+      flex: 0 0 auto;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sheet-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-icon-sq {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      background: var(--track);
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 120ms ease, color 120ms ease;
+    }
+
+    .btn-icon-sq:hover {
+      background: var(--track-hover);
+      color: var(--ink-primary);
+    }
+
+    .sheet-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-bottom: 24px;
+    }
+
+    .sheet-footer {
+      flex: 0 0 auto;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn-primary {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: var(--radius-md);
+      background: var(--obsidian);
+      color: var(--on-obsidian);
+      font-size: var(--text-body);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--obsidian-hover);
+    }
+
+    /* Mobile Responsive Viewport (390x844 First-Screen Discipline) */
+    @media (max-width: 860px) {
+      .desktop-only {
+        display: none !important;
+      }
+
+      .mobile-only {
+        display: inline-flex;
+      }
+
+      .app-shell {
+        height: 100dvh;
+        max-height: 100dvh;
+        overflow: hidden;
+      }
+
+      .topbar {
+        height: 48px;
+        padding: 0 12px;
+      }
+
+      .brand-tile {
+        width: 26px;
+        height: 26px;
+        border-radius: 7px;
+      }
+
+      .brand-title {
+        font-size: 15px;
+      }
+
+      .mobile-icon-btn {
+        height: 34px;
+        min-width: 34px;
+        padding: 0 9px;
+        border-radius: 10px;
+        background: var(--track);
+        color: var(--ink-primary);
+        font-size: var(--text-body);
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .mobile-icon-btn.is-copied {
+        background: var(--emerald-bg);
+        color: var(--emerald-ink);
+      }
+
+      .mobile-badge {
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 9999px;
+        background: var(--obsidian);
+        color: var(--on-obsidian);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mobile-badge.is-zero {
+        display: none;
+      }
+
+      .stage {
+        padding: 12px;
+        align-items: stretch;
+        justify-content: stretch;
+      }
+
+      .workbench {
+        max-width: 100%;
+        height: 100%;
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+
+      .card {
+        border-radius: 12px;
+      }
+
+      .display-well {
+        height: auto;
+        min-height: 224px;
+        flex: 1 1 auto;
+        padding: 18px 20px 22px;
+      }
+
+      .display-value {
+        font-size: 46px;
+      }
+
+      .display-value.size-md {
+        font-size: 34px;
+      }
+
+      .display-value.size-sm {
+        font-size: 24px;
+      }
+
+      .display-value.is-error {
+        font-size: 19px;
+      }
+
+      .mobile-last-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        height: 40px;
+        flex: 0 0 auto;
+        width: 100%;
+        padding: 0 16px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        text-align: left;
+      }
+
+      .mobile-last-bar:active {
+        background: var(--surface-sub);
+      }
+
+      .mobile-last-left {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+
+      .mobile-last-text {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--ink-secondary);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .mobile-last-text.is-empty {
+        font-family: var(--font-sans);
+        color: var(--ink-muted);
+      }
+
+      .mobile-last-cue {
+        font-size: var(--text-meta);
+        font-weight: 500;
+        color: var(--ink-muted);
+        flex: 0 0 auto;
+      }
+
+      .keypad {
+        flex: 0 0 auto;
+        height: 468px;
+        padding: 12px;
+        gap: 9px;
+      }
+
+      .key {
+        font-size: 20px;
+      }
+
+      .key--fn {
+        font-size: 13.5px;
+      }
+
+      .key--op {
+        font-size: 22px;
+      }
+
+      .key--equals {
+        font-size: 23px;
+      }
+
+      .history-recall-cue {
+        opacity: 1;
+      }
+    }
+  </style>
 </head>
-<body style="font-family: Inter, system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #f8f9fa; color: #18181b;">
-  <main style="text-align: center;">
-    <h1 style="font-size: 20px; font-weight: 650;">cal-demo starter</h1>
-    <p style="font-size: 13px; color: #71717a;">Ready to align Living Spec, design on Onlook canvas, test, and deploy.</p>
-  </main>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-tile" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="2.5" width="16" height="19" rx="3" />
+              <line x1="8" y1="7" x2="16" y2="7" />
+              <line x1="8" y1="12" x2="8.01" y2="12" />
+              <line x1="12" y1="12" x2="12.01" y2="12" />
+              <line x1="16" y1="12" x2="16.01" y2="12" />
+              <line x1="8" y1="16.5" x2="8.01" y2="16.5" />
+              <line x1="12" y1="16.5" x2="12.01" y2="16.5" />
+              <line x1="16" y1="16.5" x2="16.01" y2="16.5" />
+            </svg>
+          </div>
+          <h1 class="brand-title">Precision Calculator</h1>
+          <span class="spec-chip desktop-only">12-sig decimal</span>
+        </div>
+
+        <div class="topbar-actions">
+          <!-- Desktop Actions -->
+          <button type="button" class="btn-outline desktop-only" id="btnCopyDesktop" aria-label="Copy current result">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span id="copyDesktopLabel">Copy</span>
+          </button>
+
+          <button type="button" class="btn-outline desktop-only" id="btnShortcuts" aria-expanded="false" aria-controls="shortcutsPopover">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="5" width="20" height="14" rx="2" />
+              <line x1="6" y1="9" x2="6.01" y2="9" />
+              <line x1="10" y1="9" x2="10.01" y2="9" />
+              <line x1="14" y1="9" x2="14.01" y2="9" />
+              <line x1="18" y1="9" x2="18.01" y2="9" />
+              <line x1="8" y1="15" x2="16" y2="15" />
+            </svg>
+            <span>Shortcuts</span>
+          </button>
+
+          <!-- Mobile Actions -->
+          <button type="button" class="mobile-icon-btn mobile-only" id="btnCopyMobile" aria-label="Copy current result">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+          </button>
+
+          <button type="button" class="mobile-icon-btn mobile-only" id="btnHistoryMobile" aria-label="Open calculation history" aria-expanded="false" aria-controls="mobileHistorySheet">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" />
+              <polyline points="12 7 12 12 15.5 14" />
+            </svg>
+            <span>History</span>
+            <span class="mobile-badge is-zero" id="mobileHistoryBadge">0</span>
+          </button>
+
+          <!-- Desktop Shortcuts Popover -->
+          <div class="shortcuts-popover" id="shortcutsPopover" role="dialog" aria-label="Keyboard shortcuts">
+            <h2 class="popover-title">
+              <span>Keyboard Shortcuts</span>
+              <span class="count-pill">Full map</span>
+            </h2>
+            <ul class="shortcut-list">
+              <li class="shortcut-row">
+                <span>Digits &amp; Decimal</span>
+                <span class="kbd-group"><kbd>0–9</kbd><kbd>.</kbd></span>
+              </li>
+              <li class="shortcut-row">
+                <span>Operators</span>
+                <span class="kbd-group"><kbd>+</kbd><kbd>-</kbd><kbd>*</kbd><kbd>/</kbd></span>
+              </li>
+              <li class="shortcut-row">
+                <span>Evaluate</span>
+                <span class="kbd-group"><kbd>Enter</kbd><kbd>=</kbd></span>
+              </li>
+              <li class="shortcut-row">
+                <span>Percent / Toggle sign</span>
+                <span class="kbd-group"><kbd>%</kbd><kbd>F9</kbd></span>
+              </li>
+              <li class="shortcut-row">
+                <span>Backspace</span>
+                <span class="kbd-group"><kbd>⌫</kbd></span>
+              </li>
+              <li class="shortcut-row">
+                <span>Clear all (AC)</span>
+                <span class="kbd-group"><kbd>Esc</kbd><kbd>C</kbd></span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div class="workbench">
+        <!-- Left Primary Card: Precision Calculator -->
+        <section class="card" aria-label="Calculator">
+          <div class="display-well">
+            <div class="display-meta-row">
+              <span class="status-pill" id="statusPill">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="statusText">Exact</span>
+              </span>
+              <div class="expression-line" id="expressionLine" aria-label="Current expression"></div>
+            </div>
+            <div class="display-value-wrap">
+              <div
+                class="display-value"
+                id="displayValue"
+                role="status"
+                aria-live="polite"
+                title="Click to copy value"
+              >0</div>
+            </div>
+          </div>
+
+          <!-- Mobile inline last-calculation trigger -->
+          <button type="button" class="mobile-last-bar" id="mobileLastBar" aria-label="View calculation history">
+            <span class="mobile-last-left">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" style="color: var(--ink-muted); flex: 0 0 auto;" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15.5 14" />
+              </svg>
+              <span class="mobile-last-text is-empty" id="mobileLastText">No calculations yet</span>
+            </span>
+            <span class="mobile-last-cue" id="mobileLastCue">History</span>
+          </button>
+
+          <!-- 4x5 Precision Keypad -->
+          <div class="keypad" id="keypad" role="group" aria-label="Calculator keypad">
+            <!-- Row 1 -->
+            <button type="button" class="key key--fn" data-action="clear" data-key="Escape" aria-label="All Clear">AC</button>
+            <button type="button" class="key key--fn" data-action="backspace" data-key="Backspace" aria-label="Backspace">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+                <line x1="18" y1="9" x2="12" y2="15" />
+                <line x1="12" y1="9" x2="18" y2="15" />
+              </svg>
+            </button>
+            <button type="button" class="key key--fn" data-action="percent" data-key="%" aria-label="Percent">%</button>
+            <button type="button" class="key key--op" data-action="operator" data-value="/" data-key="/" aria-label="Divide">÷</button>
+
+            <!-- Row 2 -->
+            <button type="button" class="key" data-action="digit" data-value="7" data-key="7">7</button>
+            <button type="button" class="key" data-action="digit" data-value="8" data-key="8">8</button>
+            <button type="button" class="key" data-action="digit" data-value="9" data-key="9">9</button>
+            <button type="button" class="key key--op" data-action="operator" data-value="*" data-key="*" aria-label="Multiply">×</button>
+
+            <!-- Row 3 -->
+            <button type="button" class="key" data-action="digit" data-value="4" data-key="4">4</button>
+            <button type="button" class="key" data-action="digit" data-value="5" data-key="5">5</button>
+            <button type="button" class="key" data-action="digit" data-value="6" data-key="6">6</button>
+            <button type="button" class="key key--op" data-action="operator" data-value="-" data-key="-" aria-label="Subtract">−</button>
+
+            <!-- Row 4 -->
+            <button type="button" class="key" data-action="digit" data-value="1" data-key="1">1</button>
+            <button type="button" class="key" data-action="digit" data-value="2" data-key="2">2</button>
+            <button type="button" class="key" data-action="digit" data-value="3" data-key="3">3</button>
+            <button type="button" class="key key--op" data-action="operator" data-value="+" data-key="+" aria-label="Add">+</button>
+
+            <!-- Row 5 -->
+            <button type="button" class="key" style="color: var(--ink-secondary);" data-action="sign" data-key="F9" aria-label="Toggle sign">±</button>
+            <button type="button" class="key" data-action="digit" data-value="0" data-key="0">0</button>
+            <button type="button" class="key" data-action="decimal" data-key="." aria-label="Decimal point">.</button>
+            <button type="button" class="key key--equals" data-action="evaluate" data-key="Enter" aria-label="Equals">=</button>
+          </div>
+
+          <div class="card-footer desktop-only">
+            <div class="kbd-hint-strip">
+              <span class="kbd-hint-item"><kbd>0–9</kbd> Digits</span>
+              <span class="kbd-hint-item"><kbd>Enter</kbd> Eval</span>
+              <span class="kbd-hint-item"><kbd>⌫</kbd> Back</span>
+              <span class="kbd-hint-item"><kbd>Esc</kbd> AC</span>
+            </div>
+            <span>No IEEE-754 drift</span>
+          </div>
+        </section>
+
+        <!-- Right Companion Card: Calculation History (Desktop) -->
+        <aside class="card desktop-only" aria-label="Calculation history">
+          <div class="history-header">
+            <div class="history-title-group">
+              <h2 class="history-title">History</h2>
+              <span class="count-pill" id="historyCountDesktop">0 / 20</span>
+            </div>
+            <button type="button" class="btn-clear-history" id="btnClearHistoryDesktop" disabled>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="3 6 5 6 21 6" />
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+              </svg>
+              <span>Clear</span>
+            </button>
+          </div>
+
+          <div class="history-body" id="historyBodyDesktop"></div>
+
+          <div class="card-footer">
+            <span>In-memory LIFO</span>
+            <span>Click row to recall</span>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile Locked 86dvh History Bottom Sheet -->
+  <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true"></div>
+  <section
+    class="mobile-sheet"
+    id="mobileHistorySheet"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Calculation history"
+  >
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div class="history-title-group">
+        <h2 class="history-title">History</h2>
+        <span class="count-pill" id="historyCountMobile">0 / 20</span>
+      </div>
+      <div class="sheet-header-actions">
+        <button type="button" class="btn-clear-history" id="btnClearHistoryMobile" disabled>Clear</button>
+        <button type="button" class="btn-icon-sq" id="btnCloseSheet" aria-label="Close history">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="sheet-body" id="historyBodyMobile"></div>
+
+    <div class="sheet-footer">
+      <span style="font-size: 11px; color: var(--ink-muted);">Tap an entry to recall result</span>
+      <button type="button" class="btn-primary" id="btnDoneSheet">Done</button>
+    </div>
+  </section>
+
+  <script type="module">
+    import {
+      HISTORY_LIMIT,
+      OP_SYMBOLS,
+      createCalcState,
+      dispatchAction,
+      mapKeyToAction,
+    } from './calc-engine.mjs';
+
+    let state = createCalcState();
+    let recalledFlashTimer = null;
+    let copyResetTimer = null;
+    let isRecalledFlash = false;
+
+    const elDisplay = document.getElementById('displayValue');
+    const elExpr = document.getElementById('expressionLine');
+    const elStatusPill = document.getElementById('statusPill');
+    const elStatusText = document.getElementById('statusText');
+    const elKeypad = document.getElementById('keypad');
+    const elHistoryDesktop = document.getElementById('historyBodyDesktop');
+    const elHistoryMobile = document.getElementById('historyBodyMobile');
+    const elCountDesktop = document.getElementById('historyCountDesktop');
+    const elCountMobile = document.getElementById('historyCountMobile');
+    const elMobileBadge = document.getElementById('mobileHistoryBadge');
+    const elMobileLastText = document.getElementById('mobileLastText');
+    const elMobileLastCue = document.getElementById('mobileLastCue');
+    const btnClearDesktop = document.getElementById('btnClearHistoryDesktop');
+    const btnClearMobile = document.getElementById('btnClearHistoryMobile');
+    const btnCopyDesktop = document.getElementById('btnCopyDesktop');
+    const copyDesktopLabel = document.getElementById('copyDesktopLabel');
+    const btnCopyMobile = document.getElementById('btnCopyMobile');
+    const btnShortcuts = document.getElementById('btnShortcuts');
+    const shortcutsPopover = document.getElementById('shortcutsPopover');
+    const sheetBackdrop = document.getElementById('sheetBackdrop');
+    const mobileSheet = document.getElementById('mobileHistorySheet');
+    const btnHistoryMobile = document.getElementById('btnHistoryMobile');
+    const btnMobileLastBar = document.getElementById('mobileLastBar');
+    const btnCloseSheet = document.getElementById('btnCloseSheet');
+    const btnDoneSheet = document.getElementById('btnDoneSheet');
+
+    const opButtons = Array.from(elKeypad.querySelectorAll('.key--op'));
+
+    function formatShortTime(iso) {
+      const date = new Date(iso);
+      if (Number.isNaN(date.getTime())) return '';
+      return date.toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderHistoryInto(container) {
+      if (state.history.length === 0) {
+        container.innerHTML = `
+          <div class="history-empty">
+            <div class="empty-icon-box" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15.5 14" />
+              </svg>
+            </div>
+            <p class="empty-title">No calculations yet</p>
+            <p class="empty-desc">Completed equations appear here for one-click recall.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const rows = state.history
+        .map(
+          (entry) => `
+          <li class="history-item">
+            <button type="button" class="history-row-btn" data-recall-id="${escapeHtml(entry.entry_id)}">
+              <span class="history-row-top">
+                <span class="history-expr">${escapeHtml(entry.expression)}</span>
+                <span class="history-time">${escapeHtml(formatShortTime(entry.created_at))}</span>
+              </span>
+              <span class="history-row-bottom">
+                <span class="history-result">${escapeHtml(entry.result)}</span>
+                <span class="history-recall-cue">Recall ↩</span>
+              </span>
+            </button>
+          </li>
+        `,
+        )
+        .join('');
+
+      container.innerHTML = `<ul class="history-list">${rows}</ul>`;
+    }
+
+    function render() {
+      // Display value & adaptive sizing
+      elDisplay.textContent = state.display;
+      elDisplay.classList.remove('size-md', 'size-sm', 'is-error');
+      if (state.error) {
+        elDisplay.classList.add('is-error');
+        elDisplay.setAttribute('role', 'alert');
+      } else {
+        elDisplay.setAttribute('role', 'status');
+        if (state.display.length >= 14) {
+          elDisplay.classList.add('size-sm');
+        } else if (state.display.length >= 11) {
+          elDisplay.classList.add('size-md');
+        }
+      }
+
+      // Expression line
+      elExpr.textContent = state.expression;
+
+      // Status pill
+      elStatusPill.classList.remove('is-error', 'is-recalled');
+      if (state.error) {
+        elStatusPill.classList.add('is-error');
+        elStatusText.textContent = 'Error';
+      } else if (isRecalledFlash) {
+        elStatusPill.classList.add('is-recalled');
+        elStatusText.textContent = 'Recalled';
+      } else if (state.operator) {
+        elStatusText.textContent = `Pending ${OP_SYMBOLS[state.operator]}`;
+      } else {
+        elStatusText.textContent = 'Exact';
+      }
+
+      // Active operator indicator
+      for (const btn of opButtons) {
+        const isActive = !state.error && state.operator === btn.dataset.value && state.awaitingOperand;
+        btn.classList.toggle('is-op-active', isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      }
+
+      // Copy button state
+      btnCopyDesktop.disabled = state.error;
+      btnCopyMobile.disabled = state.error;
+
+      // History count & lists
+      const count = state.history.length;
+      const countLabel = `${count} / ${HISTORY_LIMIT}`;
+      elCountDesktop.textContent = countLabel;
+      elCountMobile.textContent = countLabel;
+      elMobileBadge.textContent = String(count);
+      elMobileBadge.classList.toggle('is-zero', count === 0);
+
+      btnClearDesktop.disabled = count === 0;
+      btnClearMobile.disabled = count === 0;
+
+      if (count === 0) {
+        elMobileLastText.textContent = 'No calculations yet';
+        elMobileLastText.classList.add('is-empty');
+        elMobileLastCue.textContent = 'History';
+      } else {
+        const latest = state.history[0];
+        elMobileLastText.textContent = `${latest.expression} ${latest.result}`;
+        elMobileLastText.classList.remove('is-empty');
+        elMobileLastCue.textContent = `All (${count})`;
+      }
+
+      renderHistoryInto(elHistoryDesktop);
+      renderHistoryInto(elHistoryMobile);
+    }
+
+    function apply(action) {
+      if (!action) return;
+      if (action.type !== 'recall') {
+        isRecalledFlash = false;
+      }
+      state = dispatchAction(state, action);
+      render();
+    }
+
+    function flashRecalled() {
+      isRecalledFlash = true;
+      render();
+      clearTimeout(recalledFlashTimer);
+      recalledFlashTimer = setTimeout(() => {
+        isRecalledFlash = false;
+        render();
+      }, 1500);
+    }
+
+    function flashKeyButton(keyName) {
+      let lookup = keyName;
+      if (lookup === '=') lookup = 'Enter';
+      if (lookup === 'c' || lookup === 'C' || lookup === 'Delete') lookup = 'Escape';
+      const btn = elKeypad.querySelector(`[data-key="${CSS.escape(lookup)}"]`);
+      if (!btn) return;
+      btn.classList.add('is-pressed');
+      setTimeout(() => btn.classList.remove('is-pressed'), 120);
+    }
+
+    async function copyCurrentDisplay() {
+      if (state.error) return;
+      const value = state.display;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(value);
+        }
+      } catch {
+        // Clipboard permission unavailable in sandboxed frame; still show visual confirmation
+      }
+      btnCopyDesktop.classList.add('is-copied');
+      copyDesktopLabel.textContent = 'Copied';
+      btnCopyMobile.classList.add('is-copied');
+      clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => {
+        btnCopyDesktop.classList.remove('is-copied');
+        copyDesktopLabel.textContent = 'Copy';
+        btnCopyMobile.classList.remove('is-copied');
+      }, 1500);
+    }
+
+    function setMobileSheetOpen(open) {
+      sheetBackdrop.classList.toggle('is-open', open);
+      mobileSheet.classList.toggle('is-open', open);
+      btnHistoryMobile.setAttribute('aria-expanded', String(open));
+      if (open) {
+        elHistoryMobile.scrollTop = 0;
+      }
+    }
+
+    function setShortcutsOpen(open) {
+      shortcutsPopover.classList.toggle('is-open', open);
+      btnShortcuts.classList.toggle('is-active', open);
+      btnShortcuts.setAttribute('aria-expanded', String(open));
+    }
+
+    // Keypad click delegation
+    elKeypad.addEventListener('click', (event) => {
+      const btn = event.target.closest('button[data-action]');
+      if (!btn) return;
+      const action = { type: btn.dataset.action };
+      if (btn.dataset.value !== undefined) {
+        action.value = btn.dataset.value;
+      }
+      apply(action);
+      btn.blur();
+    });
+
+    // History recall delegation (Desktop & Mobile)
+    function handleHistoryClick(event, closeSheet) {
+      const btn = event.target.closest('button[data-recall-id]');
+      if (!btn) return;
+      apply({ type: 'recall', entryId: btn.dataset.recallId });
+      flashRecalled();
+      if (closeSheet) {
+        setMobileSheetOpen(false);
+      }
+    }
+
+    elHistoryDesktop.addEventListener('click', (e) => handleHistoryClick(e, false));
+    elHistoryMobile.addEventListener('click', (e) => handleHistoryClick(e, true));
+
+    btnClearDesktop.addEventListener('click', () => apply({ type: 'clearHistory' }));
+    btnClearMobile.addEventListener('click', () => apply({ type: 'clearHistory' }));
+
+    btnCopyDesktop.addEventListener('click', copyCurrentDisplay);
+    btnCopyMobile.addEventListener('click', copyCurrentDisplay);
+    elDisplay.addEventListener('click', copyCurrentDisplay);
+
+    btnShortcuts.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setShortcutsOpen(!shortcutsPopover.classList.contains('is-open'));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (
+        shortcutsPopover.classList.contains('is-open') &&
+        !shortcutsPopover.contains(e.target) &&
+        !btnShortcuts.contains(e.target)
+      ) {
+        setShortcutsOpen(false);
+      }
+    });
+
+    btnHistoryMobile.addEventListener('click', () => setMobileSheetOpen(true));
+    btnMobileLastBar.addEventListener('click', () => setMobileSheetOpen(true));
+    btnCloseSheet.addEventListener('click', () => setMobileSheetOpen(false));
+    btnDoneSheet.addEventListener('click', () => setMobileSheetOpen(false));
+    sheetBackdrop.addEventListener('click', () => setMobileSheetOpen(false));
+
+    // Full Keyboard Input
+    window.addEventListener('keydown', (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'c') {
+          const selection = window.getSelection && window.getSelection().toString();
+          if (!selection) {
+            copyCurrentDisplay();
+          }
+        }
+        return;
+      }
+
+      if (event.key === '?' || (event.shiftKey && event.key === '/')) {
+        event.preventDefault();
+        setShortcutsOpen(!shortcutsPopover.classList.contains('is-open'));
+        return;
+      }
+
+      if (event.key === 'Escape') {
+        if (mobileSheet.classList.contains('is-open')) {
+          event.preventDefault();
+          setMobileSheetOpen(false);
+          return;
+        }
+        if (shortcutsPopover.classList.contains('is-open')) {
+          event.preventDefault();
+          setShortcutsOpen(false);
+          return;
+        }
+      }
+
+      const action = mapKeyToAction(event.key);
+      if (!action) return;
+
+      event.preventDefault();
+      flashKeyButton(event.key);
+      apply(action);
+    });
+
+    // Expose read-only inspection handle for verification
+    window.__calcDebug = {
+      getState: () => structuredClone(state),
+    };
+
+    render();
+  </script>
 </body>
 </html>
