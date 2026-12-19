@@ -1,0 +1,10 @@
+{
+  "name": "cal-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "PORT=4710 node server.mjs",
+    "typecheck": "node --check server.mjs && node --check calc-engine.mjs && node test-calc.mjs"
+  }
+}
